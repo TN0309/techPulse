@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechPulse Analytics — Elektronika Narxlari va Tahlil Platformasi</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-flex">
+      <a href="#" class="logo">
+        <span class="pulse-dot"></span>
+        Tech<span>Pulse</span> <small>ANALYTICS</small>
+      </a>
+
+      <div class="search-bar">
+        <input type="text" id="searchModel" placeholder="Qurilma, protsessor yoki brendni izlang...">
+      </div>
+
+      <div class="nav-btns">
+        <button class="alert-nav-btn" id="openAlertsBtn">
+          🔔 Kuzatuvlar <span class="count-pill" id="alertCount">0</span>
+        </button>
+        <button class="compare-nav-btn" id="openTableBtn">
+          ⚖️ Solishtirish <span class="count-pill" id="compCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Analytics Banner -->
+  <section class="hero-analytics">
+    <div class="container">
+      <div class="analytics-banner">
+        <div class="banner-left">
+          <span class="live-tag">● REAL-TIME PRICE MONITOR 2026</span>
+          <h1>Texnika xarid qilishdan oldin <span>bozor narxini</span> tahlil qiling</h1>
+          <p>Uzum Market, Olcha.uz, Texnomart va Mediapark do'konlaridagi narxlar dinamikasi, 6 oylik narx grafigi va muddatli to'lov taqqoslagichi.</p>
+          
+          <!-- Byudjet slayderi -->
+          <div class="budget-box">
+            <div class="budget-head">
+              <span>💰 Maksimal byudjetingizni belgilang:</span>
+              <strong id="budgetValue">25 000 000 so'm</strong>
+            </div>
+            <input type="range" id="budgetSlider" min="3000000" max="25000000" step="500000" value="25000000">
+          </div>
+        </div>
+
+        <div class="banner-right">
+          <div class="market-index-card">
+            <div class="idx-header">
+              <span>BOZOR INDEKSI (UZB)</span>
+              <span class="idx-down">▼ -4.2% bu hafta</span>
+            </div>
+            <div class="idx-main">Eng foydali do'kon: <strong>Olcha.uz & Uzum</strong></div>
+            <div class="idx-bars">
+              <div class="bar-row"><span>Uzum Market</span><div class="bar"><div style="width:74%;background:#38bdf8;"></div></div></div>
+              <div class="bar-row"><span>Olcha.uz</span><div class="bar"><div style="width:72%;background:#10b981;"></div></div></div>
+              <div class="bar-row"><span>Mediapark</span><div class="bar"><div style="width:88%;background:#f59e0b;"></div></div></div>
+              <div class="bar-row"><span>Texnomart</span><div class="bar"><div style="width:92%;background:#ef4444;"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Boshqaruv paneli -->
+  <main class="container">
+    <div class="control-strip">
+      <div class="tabs">
+        <button class="tab active" data-cat="all">Barchasi (12)</button>
+        <button class="tab" data-cat="smartfon">📱 Smartfonlar</button>
+        <button class="tab" data-cat="noutbuk">💻 Noutbuklar</button>
+        <button class="tab" data-cat="planshet">📟 Planshetlar</button>
+        <button class="tab" data-cat="soat">⌚ Aqlli soatlar</button>
+      </div>
+
+      <div class="right-controls">
+        <!-- To'lov rejimini almashtirish (Naqd / 12 oy nasiya) -->
+        <div class="mode-switch">
+          <button class="mode-btn active" id="cashModeBtn" onclick="setPayMode('cash')">To'liq narx</button>
+          <button class="mode-btn" id="installmentModeBtn" onclick="setPayMode('installment')">12 oy nasiya</button>
+        </div>
+
+        <select id="sortSelect">
+          <option value="default">Saralash: Ommabop</option>
+          <option value="min-price">Eng arzon narx</option>
+          <option value="max-diff">Eng katta narx farqi</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Qurilmalar ro'yxati -->
+    <div class="devices-grid" id="devicesGrid"></div>
+  </main>
+
+  <!-- Pastki suzuvchi solishtirish paneli -->
+  <div class="compare-dock" id="compareDock">
+    <div class="container dock-flex">
+      <div class="dock-items" id="dockItems"></div>
+      <div class="dock-btns">
+        <button class="dock-clear" onclick="clearCompare()">Tozalash</button>
+        <button class="dock-go" onclick="openCompareModal()">⚖️ Jadvalda taqqoslash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Solishtirish jadvali modali -->
+  <div class="modal-bg" id="compareModal">
+    <div class="modal-box wide-modal">
+      <div class="modal-top">
+        <h2>⚖️ Texnik xususiyatlar va 4 do'kon narxlari jadvali</h2>
+        <button class="x-close" onclick="closeModals()">✕</button>
+      </div>
+      <div class="table-scroll" id="compareTableWrap"></div>
+    </div>
+  </div>
+
+  <!-- Do'konlar va Narx kuzatuvi modali -->
+  <div class="modal-bg" id="detailModal">
+    <div class="modal-box" id="detailModalBody"></div>
+  </div>
+
+  <!-- Kuzatuvdagi narxlar (Price Alerts) modali -->
+  <div class="modal-bg" id="alertsModal">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h3>🔔 Narx tushishini kuzatish ro'yxati</h3>
+        <button class="x-close" onclick="closeModals()">✕</button>
+      </div>
+      <div id="alertsListBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <footer class="footer">
+    <div class="container foot-flex">
+      <div><strong>TechPulse Analytics</strong> — Elektronika bozori va narxlar tahlili</div>
+      <span>© 2026 Ismatullayeva Farangiz</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
